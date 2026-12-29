@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
 import { computed, onMounted, ref, watch } from 'vue'
+import { htmlToText, textToHtml } from './heading-content'
 
 const props = defineProps<{
   content?: string
@@ -25,33 +26,17 @@ const headingClass = computed(() => {
   return custom ? `${base} ${custom}` : base
 })
 
-// heading06-label span を除去してクリーンな content を取得
-const cleanContent = computed(() => {
-  if (!props.content)
-    return ''
-  return props.content.replace(/<span[^>]*class="heading06-label"[^>]*>([\s\S]*?)<\/span>/gi, '$1')
-})
-
-// 初回マウント時にコンテンツを設定
-onMounted(() => {
-  if (headingRef.value && props.content) {
-    headingRef.value.textContent = cleanContent.value
-  }
-})
-
-// 外部からの content 変更を監視（ブロック切り替え時など）
-watch(() => props.content, (newVal) => {
-  if (headingRef.value) {
-    const clean = newVal ? newVal.replace(/<span[^>]*class="heading06-label"[^>]*>([\s\S]*?)<\/span>/gi, '$1') : ''
-    if (clean !== headingRef.value.textContent) {
-      headingRef.value.textContent = clean
-    }
-  }
-})
+// 画面の文字を content に合わせる。同じなら触らない（触るとカーソルが先頭に戻る）
+function showContent() {
+  const text = htmlToText(props.content || '')
+  if (headingRef.value && headingRef.value.textContent !== text)
+    headingRef.value.textContent = text
+}
+onMounted(showContent)
+watch(() => props.content, showContent)
 
 function onInput(e: Event) {
-  const target = e.target as HTMLElement
-  emit('update:content', target.textContent || '')
+  emit('update:content', textToHtml((e.target as HTMLElement).textContent || ''))
 }
 </script>
 

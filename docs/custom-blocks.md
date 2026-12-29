@@ -79,7 +79,7 @@ pnpm build
 
 ```vue
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{
   type: string
@@ -90,12 +90,14 @@ const emit = defineEmits<{
   'update:content': [value: string]
 }>()
 
-// 入力のたびに書き戻すとカーソルが先頭に戻るので、最初の1回だけ入れる
+// 画面の文字を content に合わせる。同じなら触らない（触るとカーソルが先頭に戻る）
 const text = ref<HTMLElement | null>(null)
-onMounted(() => {
-  if (text.value)
+function showContent() {
+  if (text.value && text.value.textContent !== props.content)
     text.value.textContent = props.content
-})
+}
+onMounted(showContent)
+watch(() => props.content, showContent)
 </script>
 
 <template>
@@ -137,12 +139,18 @@ registerBlockType('uno/alert', {
   edit: ({ attributes, setAttributes }: any) => {
     const containerRef: { current: HTMLDivElement | null } = useRef(null)
 
+    // 文字だけは、Vue を作り直さずに渡す。取り消しややり直しも、ここから画面に反映される
+    const content: ShallowRef<string> = useRef(shallowRef(attributes.content)).current
+    useEffect(() => {
+      content.value = attributes.content
+    }, [attributes.content])
+
     // 種類を変えたときは、Vue のアプリを作り直す
     useEffect(() => {
       const app = createApp({
         render: () => h(AlertBlock, {
           'type': attributes.alertType,
-          'content': attributes.content,
+          'content': content.value,
           'onUpdate:content': (content: string) => setAttributes({ content }),
         }),
       })

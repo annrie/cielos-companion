@@ -1,8 +1,10 @@
+import type { ShallowRef } from 'vue'
 import { BlockControls, InspectorControls, useBlockProps } from '@wordpress/block-editor'
 import { registerBlockType } from '@wordpress/blocks'
 import { FontSizePicker, PanelBody, SelectControl, ToolbarDropdownMenu, ToolbarGroup } from '@wordpress/components'
 import { createElement, useEffect, useRef } from '@wordpress/element'
-import { createApp, h } from 'vue'
+import { createApp, h, shallowRef } from 'vue'
+import { removeLabel } from './heading-content'
 import HeadingBlock from './HeadingBlock.vue'
 import MyBlock from './MyBlock.vue'
 
@@ -85,6 +87,9 @@ registerBlockType('uno/theme-heading', {
     const containerRef: { current: HTMLDivElement | null } = useRef(null)
     const appRef: { current: ReturnType<typeof createApp> | null } = useRef(null)
 
+    // 見出しの文字だけは、Vue を作り直さずに渡す。作り直すと、入力のたびにカーソルが先頭に戻る
+    const content: ShallowRef<string | undefined> = useRef(shallowRef(attributes.content)).current
+
     // useBlockProps で高度な設定のクラス・スタイルを取得
     const blockProps = useBlockProps()
 
@@ -101,7 +106,7 @@ registerBlockType('uno/theme-heading', {
             ...(attributes.fontSize ? { fontSize: `${attributes.fontSize}px` } : {}),
           }
           return h(HeadingBlock, {
-            'content': attributes.content,
+            'content': content.value,
             'level': attributes.level,
             'styleVariant': attributes.styleVariant,
             // 高度な設定のカスタムクラスを渡す
@@ -118,6 +123,11 @@ registerBlockType('uno/theme-heading', {
         appRef.current.mount(containerRef.current)
       }
     }
+
+    // 取り消しややり直しで文字が変わったとき、画面にも反映する
+    useEffect(() => {
+      content.value = attributes.content
+    }, [attributes.content])
 
     // 初回マウント
     useEffect(() => {
@@ -201,27 +211,22 @@ registerBlockType('uno/theme-heading', {
       style: attributes.fontSize ? { fontSize: `${attributes.fontSize}px` } : {},
     })
 
+    // content は HTML なので、文字としてではなく HTML のまま出す
+    const inner = { __html: removeLabel(attributes.content || '') }
+
     // heading06 の場合は span.heading06-label でラップ
     if (attributes.styleVariant === 'heading06') {
-      // 既存の heading06-label span を除去（二重ラップ防止）
-      const cleanContent = attributes.content
-        ? attributes.content.replace(/<span[^>]*class="heading06-label"[^>]*>([\s\S]*?)<\/span>/gi, '$1')
-        : ''
       return createElement(
         TagName,
         blockProps,
         createElement('span', {
           className: 'heading06-label',
-          dangerouslySetInnerHTML: { __html: cleanContent },
+          dangerouslySetInnerHTML: inner,
         }),
       )
     }
 
-    return createElement(
-      TagName,
-      blockProps,
-      attributes.content,
-    )
+    return createElement(TagName, { ...blockProps, dangerouslySetInnerHTML: inner })
   },
 })
 
