@@ -12,7 +12,15 @@ export function htmlToText(html: string): string {
   return template.content.textContent ?? ''
 }
 
-/** heading06 を保存するときに付ける span を外す。付けたまま使うと、二重に付いたり、ほかの装飾に残ったりする */
+/**
+ * heading06 を保存するときに付ける span を外す。付けたまま使うと、二重に付いたり、ほかの装飾に残ったりする。
+ * 正規表現では、属性の中の「<span」をタグと取り違えて HTML を壊すことがあるので、要素として外す
+ */
 export function removeLabel(html: string): string {
-  return html.replace(/<span[^>]*class="heading06-label"[^>]*>([\s\S]*?)<\/span>/gi, '$1')
+  if (!html.includes('heading06-label'))
+    return html
+  const template = document.createElement('template')
+  template.innerHTML = html
+  template.content.querySelectorAll('span.heading06-label').forEach(label => label.replaceWith(...label.childNodes))
+  return template.innerHTML
 }
