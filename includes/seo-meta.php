@@ -147,20 +147,26 @@ function cielos_companion_seo_canonical(): string {
 		return (string) wp_get_canonical_url();
 	}
 
-	if ( is_paged() || is_date() || is_author() || is_search() || is_post_type_archive() ) {
+	if ( is_paged() ) {
 		return '';
 	}
+
+	// 一覧は、URL から読み取られた条件の数で決める。is_category() などの判定は、
+	// 絞り込みが重なっていても true になるので、それだけでは足りない
+	$vars = array_filter( $GLOBALS['wp']->query_vars, fn( $value ) => '' !== $value );
 	if ( is_front_page() ) {
-		return home_url( '/' );
+		return array() === $vars ? home_url( '/' ) : '';
 	}
-	if ( is_home() ) {
-		$page_for_posts = (int) get_option( 'page_for_posts' );
-		return $page_for_posts ? (string) get_permalink( $page_for_posts ) : '';
+	if ( 1 !== count( $vars ) ) {
+		return '';
+	}
+	if ( is_home() && ( isset( $vars['pagename'] ) || isset( $vars['page_id'] ) ) ) {
+		return (string) get_permalink( (int) get_option( 'page_for_posts' ) );
 	}
 	if ( is_category() || is_tag() || is_tax() ) {
-		// タクソノミーが1つ、その中の項目も1つのときだけ
-		$queried = array_values( $GLOBALS['wp_query']->tax_query->queried_terms ?? array() );
-		if ( 1 === count( $queried ) && 1 === count( $queried[0]['terms'] ) ) {
+		// 「a,b」や「a+b」は、項目2つの組み合わせ
+		$value = reset( $vars );
+		if ( is_string( $value ) && ! preg_match( '/[,+\s]/', $value ) ) {
 			$link = get_term_link( get_queried_object() );
 			return is_wp_error( $link ) ? '' : $link;
 		}
@@ -205,9 +211,9 @@ function cielos_companion_seo_output(): void {
 
 	echo "\n<!-- Cielos Companion -->\n";
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
+	// WordPress 標準の canonical（優先度 10）は、出すかどうかも含めてこちらで決める
+	remove_action( 'wp_head', 'rel_canonical' );
 	if ( '' !== $canonical ) {
-		// WordPress 標準の canonical（優先度 10）と二重にしない
-		remove_action( 'wp_head', 'rel_canonical' );
 		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
 	}
 

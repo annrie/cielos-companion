@@ -4,6 +4,9 @@
  * サイトにある記事・カテゴリーを使う。データは書き換えない。
  */
 
+// wp_head を動かすと、サーバー名を使う処理がある
+$_SERVER['SERVER_NAME'] = $_SERVER['HTTP_HOST'] = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+
 $failed = 0;
 $check  = function ( string $name, $got, $want ) use ( &$failed ) {
 	$ok      = $got === $want;
@@ -13,6 +16,8 @@ $check  = function ( string $name, $got, $want ) use ( &$failed ) {
 $go     = function ( string $query, string $uri = '/?utm_source=x' ) {
 	$_SERVER['REQUEST_URI'] = $uri;
 	query_posts( $query );
+	wp_parse_str( $query, $vars );
+	$GLOBALS['wp']->query_vars = array_intersect_key( $vars, array_flip( $GLOBALS['wp']->public_query_vars ) );
 	$GLOBALS['post'] = $GLOBALS['wp_query']->post ?? null;
 };
 $head   = function (): string {
@@ -33,14 +38,19 @@ $user   = (int) get_users( 'number=1&fields=ID' )[0];
 // 正規 URL。確実に分かるときだけ出し、ほかは空（WordPress も一覧には出さない）
 $canonical = function ( string $name, string $query, string $uri, string $want ) use ( $check, $go ) {
 	$go( $query, $uri );
-	$check( $name, cielos_companion_seo_canonical(), $want );
+	// WordPress 標準の分も含めて、wp_head に出た canonical をすべて集める
+	add_action( 'wp_head', 'rel_canonical' );
+	ob_start();
+	do_action( 'wp_head' );
+	preg_match_all( '/<link rel="canonical" href="([^"]*)"/', (string) ob_get_clean(), $m );
+	$check( $name, implode( ' と ', array_map( 'html_entity_decode', $m[1] ) ), $want );
 };
 $home      = untrailingslashit( home_url() );
 $front     = (int) get_option( 'page_on_front' );
 $list      = (int) get_option( 'page_for_posts' );
 $cat       = get_term_link( $term );
 $tag       = get_tags( 'number=1' )[0];
-$x         = '?utm_source=x&orderby=title';
+$x         = '?utm_source=x';
 
 $canonical( '記事', "p={$post->ID}", "/a/$x", $link );
 $canonical( '分割した記事の2ページ目', "p={$post->ID}&page=2", "/a/2/$x", $link . '2/' );
@@ -50,7 +60,15 @@ $canonical( '記事一覧', "page_id=$list", "/b/$x", get_permalink( $list ) );
 $canonical( '記事一覧の2ページ目', "page_id=$list&posts_per_page=1&paged=2", "/b/page/2/$x", '' );
 $canonical( 'カテゴリー', "cat={$term->term_id}", "/category/furui-oya/{$term->slug}/$x", $cat );
 $canonical( 'カテゴリーの2ページ目', "cat={$term->term_id}&posts_per_page=1&paged=2", "/c/page/2/$x", '' );
-$canonical( 'タグ', "tag_id={$tag->term_id}", "/t/$x", get_term_link( $tag ) );
+$canonical( 'タグ', 'tag=' . rawurlencode( $tag->slug ), "/t/$x", get_term_link( $tag ) );
+$canonical( '両方のカテゴリーに入る記事（a+b）', "category_name={$term->slug}%2Buncategorized", '/', '' );
+$canonical( 'カテゴリー1つと、別のカテゴリーの ID', "category_name={$term->slug}&cat=1", '/', '' );
+$canonical( 'カテゴリーの並び順を変えたとき', "cat={$term->term_id}&orderby=title", '/', '' );
+$canonical( 'カテゴリーと投稿タイプ', "cat={$term->term_id}&post_type=post", '/', '' );
+$canonical( '記事一覧と検索', "page_id=$list&s=vue", '/b/?s=vue', '' );
+$canonical( '記事一覧とカテゴリー', "page_id=$list&cat={$term->term_id}", '/b/?cat=1', '' );
+$canonical( '投稿タイプだけ', 'post_type=post', '/?post_type=post', '' );
+$canonical( '投稿タイプ2つ', 'post_type[]=post&post_type[]=page', '/?post_type[]=post', '' );
 $canonical( 'カテゴリー2つ', "category_name={$term->slug},uncategorized", '/', '' );
 $canonical( 'カテゴリーとタグ', "cat={$term->term_id}&tag={$tag->slug}", '/', '' );
 $canonical( 'カテゴリーと年', "cat={$term->term_id}&year=$year", '/', '' );
@@ -64,6 +82,7 @@ add_filter( 'pre_option_page_on_front', $zero );
 $canonical( 'トップも投稿ページも未選択', '', "/$x", '' );
 add_filter( 'pre_option_show_on_front', $posts = fn() => 'posts' );
 $canonical( '最新の投稿をトップにしたサイト', '', "/$x", "$home/" );
+$canonical( '最新の投稿をトップにしたサイトで投稿タイプを絞ったとき', 'post_type=post', '/?post_type=post', '' );
 $canonical( '最新の投稿をトップにしたサイトの2ページ目', 'paged=2&posts_per_page=1', "/page/2/$x", '' );
 remove_filter( 'pre_option_show_on_front', $posts );
 remove_filter( 'pre_option_page_for_posts', $zero );
