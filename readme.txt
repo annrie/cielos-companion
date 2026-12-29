@@ -46,6 +46,10 @@ Add this to your child theme or a small plugin:
 
 The theme's old filter, `cielos_seo_meta_enabled`, still works.
 
+WordPress itself still prints a canonical URL on posts and pages. If your site prints its own, remove that one too:
+
+`remove_action( 'wp_head', 'rel_canonical' );`
+
 = Does it work with other themes? =
 
 Yes. Nothing in the plugin depends on the theme.

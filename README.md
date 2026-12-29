@@ -21,6 +21,8 @@ add_filter( 'cielos_companion_seo_enabled', '__return_false' );
 
 テーマのときのフィルター `cielos_seo_meta_enabled` で止めていたサイトは、そのままで止まります。
 
+止めても、WordPress 自体は記事と固定ページに正規 URL を出します。自分で出しているサイトでは、`remove_action( 'wp_head', 'rel_canonical' );` も足してください。
+
 ### 入れ方
 
 1. [Releases](https://github.com/annrie/cielos-companion/releases) の zip を、管理画面の「プラグインを追加」からアップロードして有効にします
@@ -56,6 +58,8 @@ add_filter( 'cielos_companion_seo_enabled', '__return_false' );
 ```
 
 Sites that turned the tags off with the theme's `cielos_seo_meta_enabled` filter stay off.
+
+WordPress itself still prints a canonical URL on posts and pages. If your site prints its own, also add `remove_action( 'wp_head', 'rel_canonical' );`.
 
 ### Installation
 
