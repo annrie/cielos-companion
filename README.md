@@ -27,7 +27,7 @@ add_filter( 'cielos_companion_seo_enabled', '__return_false' );
 ### 入れ方
 
 1. [Releases](https://github.com/annrie/cielos-companion/releases) の zip を、管理画面の「プラグインを追加」からアップロードして有効にします
-2. Cielos 1.0.49 以前を使っている場合は、**先にこのプラグインを入れて有効にし、後からテーマを更新**します。両方が有効な間も、タグやブロックは二重になりません
+2. Cielos 1.0.49 以前を使っている場合は、**先にこのプラグインの 1.1.0 以上を入れて有効にし、後からテーマを更新**します。1.0.0 にはブロックが入っていません。両方が有効な間も、タグやブロックは二重になりません
 3. 「外観」→「カスタマイズ」→「サイト基本情報」で、共有用の画像を選びます。テーマに入っていた画像は使わなくなります
 
 WordPress 6.0 以上、PHP 8.0 以上で動きます。
@@ -70,7 +70,7 @@ WordPress itself still prints a canonical URL on posts and pages. If your site p
 ### Installation
 
 1. Upload the zip from [Releases](https://github.com/annrie/cielos-companion/releases) under "Add Plugin" and activate it
-2. If you use Cielos 1.0.49 or older, **install and activate this plugin first and update the theme afterwards**. Tags and blocks are not duplicated while both are in place
+2. If you use Cielos 1.0.49 or older, **install and activate version 1.1.0 or later of this plugin first, and update the theme afterwards**. Version 1.0.0 does not include the blocks. Tags and blocks are not duplicated while both are in place
 3. Choose a share image under Appearance > Customize > Site Identity. The image built into the theme is no longer used
 
 Requires WordPress 6.0 and PHP 8.0 or later.

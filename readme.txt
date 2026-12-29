@@ -35,7 +35,7 @@ Yoast SEO、All in One SEO、SEOPress、Rank Math、SEO SIMPLE PACK のどれか
 == Installation ==
 
 1. Upload the plugin and activate it.
-2. If you use Cielos 1.0.48 or older, activate this plugin first and update the theme afterwards. The tags are not printed twice while both are in place.
+2. If you use Cielos 1.0.49 or older, install version 1.1.0 or later of this plugin first and update the theme afterwards. Tags and blocks are not duplicated while both are in place.
 3. Choose a share image under Appearance > Customize > Site Identity. The theme's built-in image is no longer used.
 
 == Frequently Asked Questions ==

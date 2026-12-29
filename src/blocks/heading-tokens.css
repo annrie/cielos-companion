@@ -2,9 +2,10 @@
  * 見出しの装飾が使う変数。編集画面での表示用
  * Cielos テーマの src/assets/css/tokens.css から、heading-styles.css が使う分だけを写したもの
  * 表の画面ではテーマの変数が使われるので、このファイルは読まない
+ * :where() で優先度を最も低くし、同じ名前の変数を持つテーマの値を上書きしない
  */
 
-:root {
+:where(:root) {
   --c-muted: #64748b;
   --c-primary: #0ea5e9;
   --c-accent: #f59e0b;
@@ -153,7 +154,7 @@
   --hd13-9-sc: #aaa;
 }
 
-.dark {
+:where(.dark) {
   --c-muted: #94a3b8;
   --c-primary: #38bdf8;
   --c-accent: #fbbf24;
