@@ -80,6 +80,7 @@ $canonical( '検索結果', 's=vue', '/?s=vue', '' );
 add_filter( 'pre_option_page_for_posts', $zero = fn() => 0 );
 add_filter( 'pre_option_page_on_front', $zero );
 $canonical( 'トップも投稿ページも未選択', '', "/$x", '' );
+$canonical( '投稿ページが未選択で page_id=0', 'page_id=0', '/?page_id=0', '' );
 add_filter( 'pre_option_show_on_front', $posts = fn() => 'posts' );
 $canonical( '最新の投稿をトップにしたサイト', '', "/$x", "$home/" );
 $canonical( '最新の投稿をトップにしたサイトで投稿タイプを絞ったとき', 'post_type=post', '/?post_type=post', '' );

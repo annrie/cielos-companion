@@ -160,8 +160,8 @@ function cielos_companion_seo_canonical(): string {
 	if ( 1 !== count( $vars ) ) {
 		return '';
 	}
-	if ( is_home() && ( isset( $vars['pagename'] ) || isset( $vars['page_id'] ) ) ) {
-		return (string) get_permalink( (int) get_option( 'page_for_posts' ) );
+	if ( $GLOBALS['wp_query']->is_posts_page ) {
+		return (string) get_permalink( get_queried_object_id() );
 	}
 	if ( is_category() || is_tag() || is_tax() ) {
 		// 「a,b」や「a+b」は、項目2つの組み合わせ
