@@ -8,7 +8,8 @@ A plugin that holds the features that do not belong in the [Cielos](https://gith
 
 有効にすると働きます。設定は、共有用の画像だけです。
 
-- 記事・固定ページ・一覧・検索結果に、説明文、正規 URL、OGP、Twitter Card のタグを出します。404 には出しません
+- 記事・固定ページ・一覧・検索結果に、説明文、OGP、Twitter Card のタグを出します。404 には出しません
+- 正規 URL は、記事・固定ページ・トップ・記事一覧と、カテゴリーやタグの1ページ目に出します。ほかのページでは、間違った URL を伝えないよう出しません
 - アイキャッチの無いページで使う共有用の画像を、「外観」→「カスタマイズ」→「サイト基本情報」で選べます。選ばなければ、画像のタグは出しません
 - 多くのサイトで使わないタグ（RSD、フィードへのリンク、短縮 URL、WordPress の版、絵文字のスクリプト）を `head` から外します
 
@@ -43,7 +44,8 @@ bash scripts/package.sh                          # 配布用の zip を作る
 
 Activate it and it works. The only setting is the share image.
 
-- Prints meta description, canonical URL, Open Graph and Twitter Card tags on posts, pages, archives and search results, but not on 404 pages
+- Prints meta description, Open Graph and Twitter Card tags on posts, pages, archives and search results, but not on 404 pages
+- Prints a canonical URL on posts, pages, the front page, the posts page and the first page of a category or tag. Elsewhere it is left out rather than guessed
 - Lets you choose a share image for pages without a featured image under Appearance > Customize > Site Identity. Without one, no image tags are printed
 - Removes tags most sites do not need from the `head`: RSD link, feed links, shortlink, the WordPress version and the emoji script
 

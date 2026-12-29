@@ -108,22 +108,22 @@ function cielos_companion_seo_description(): string {
  * @return array{url: string, width: int, height: int}|null どちらも無ければ null。
  */
 function cielos_companion_seo_image(): ?array {
-	$id  = (int) get_option( 'cielos_companion_share_image' );
+	$id  = 0;
 	$url = '';
 	if ( is_singular() && has_post_thumbnail() ) {
 		$id  = (int) get_post_thumbnail_id();
 		$url = (string) get_the_post_thumbnail_url( null, 'full' );
 	}
-
-	$src = $id ? wp_get_attachment_image_src( $id, 'full' ) : false;
 	if ( '' === $url ) {
-		$url = $src ? $src[0] : '';
+		$id  = (int) get_option( 'cielos_companion_share_image' );
+		$url = (string) wp_get_attachment_image_url( $id, 'full' );
 	}
 	if ( '' === $url ) {
 		return null;
 	}
 
 	// URL をフィルターで差し替えているサイトでは、寸法が分からない
+	$src   = wp_get_attachment_image_src( $id, 'full' );
 	$known = $src && $src[0] === $url;
 	return array(
 		'url'    => $url,
@@ -133,28 +133,39 @@ function cielos_companion_seo_image(): ?array {
 }
 
 /**
- * 今のページの正規 URL。
+ * 今のページの正規 URL。確実に分からないときは空。
+ *
+ * 間違った URL は検索に害があり、出さなければ害は無い。WordPress も一覧には出さない。
+ * 日付・著者・検索結果・条件の組み合わせ・2ページ目以降の一覧は、わざと空にしている。
  */
 function cielos_companion_seo_canonical(): string {
-	// 記事と固定ページは WordPress が組み立てる。固定ページをトップにしたときの2ページ目だけは、
-	// WordPress も正しい URL（/page/2/）を返せないので、下の処理に回す
-	if ( is_singular() && ! is_front_page() ) {
-		$url = wp_get_canonical_url();
-		return $url ? $url : (string) get_permalink();
+	if ( is_singular() ) {
+		// 固定ページをトップにしたときの2ページ目は、WordPress が存在しない URL を返す
+		if ( is_front_page() && (int) get_query_var( 'page' ) > 1 ) {
+			return '';
+		}
+		return (string) wp_get_canonical_url();
 	}
 
-	// ほかは、開かれた URL から、WordPress が知らないパラメータ（計測用など）を落として使う。
-	// 種類ごとに組み立てると、ページ送りや絞り込みの組み合わせで別のページを指してしまう
-	$uri = add_query_arg( array() );
-	wp_parse_str( (string) wp_parse_url( $uri, PHP_URL_QUERY ), $args );
-	$unknown = array_diff( array_keys( $args ), $GLOBALS['wp']->public_query_vars );
-	$uri     = remove_query_arg( $unknown, $uri );
-
-	// WordPress の URL にそろえて、%E8 のような表記は小文字にする
-	$uri = preg_replace_callback( '/%[0-9A-F]{2}/i', fn( $m ) => strtolower( $m[0] ), $uri );
-
-	// home_url() にパスが付いていても二重にならないよう、ホストまでを使う
-	return preg_replace( '#^(https?://[^/]+).*$#', '$1', home_url() ) . $uri;
+	if ( is_paged() || is_date() || is_author() || is_search() || is_post_type_archive() ) {
+		return '';
+	}
+	if ( is_front_page() ) {
+		return home_url( '/' );
+	}
+	if ( is_home() ) {
+		$page_for_posts = (int) get_option( 'page_for_posts' );
+		return $page_for_posts ? (string) get_permalink( $page_for_posts ) : '';
+	}
+	if ( is_category() || is_tag() || is_tax() ) {
+		// タクソノミーが1つ、その中の項目も1つのときだけ
+		$queried = array_values( $GLOBALS['wp_query']->tax_query->queried_terms ?? array() );
+		if ( 1 === count( $queried ) && 1 === count( $queried[0]['terms'] ) ) {
+			$link = get_term_link( get_queried_object() );
+			return is_wp_error( $link ) ? '' : $link;
+		}
+	}
+	return '';
 }
 
 /**
@@ -194,14 +205,18 @@ function cielos_companion_seo_output(): void {
 
 	echo "\n<!-- Cielos Companion -->\n";
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
-	// WordPress 標準の canonical（優先度 10）と二重にしない
-	remove_action( 'wp_head', 'rel_canonical' );
-	printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
+	if ( '' !== $canonical ) {
+		// WordPress 標準の canonical（優先度 10）と二重にしない
+		remove_action( 'wp_head', 'rel_canonical' );
+		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
+	}
 
 	printf( '<meta property="og:type" content="%s">' . "\n", esc_attr( $type ) );
 	printf( '<meta property="og:title" content="%s">' . "\n", esc_attr( $title ) );
 	printf( '<meta property="og:description" content="%s">' . "\n", esc_attr( $desc ) );
-	printf( '<meta property="og:url" content="%s">' . "\n", esc_url( $canonical ) );
+	if ( '' !== $canonical ) {
+		printf( '<meta property="og:url" content="%s">' . "\n", esc_url( $canonical ) );
+	}
 	printf( '<meta property="og:site_name" content="%s">' . "\n", esc_attr( get_bloginfo( 'name' ) ) );
 	if ( $image ) {
 		printf( '<meta property="og:image" content="%s">' . "\n", esc_url( $image['url'] ) );

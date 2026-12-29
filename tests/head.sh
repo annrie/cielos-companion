@@ -1,7 +1,7 @@
 #!/bin/bash
 # head に出る SEO のタグの数を確かめる
 # 使い方: tests/head.sh <サイトの URL> [companion|none]
-#   companion: 404 は 0 件、ほかのページは 1 件ずつ。プラグインの目印の中にあること
+#   companion: 404 は 0 件、ほかのページは 1 件ずつ。検索結果と日付の一覧には canonical だけ無い
 #   none     : プラグインも SEO プラグインも無いとき。記事と固定ページに標準の canonical だけが 1 件
 base="${1%/}"; mode="${2:-companion}"; ng=0
 json() { curl -s --compressed "$base/wp-json/wp/v2/$1"; }
@@ -20,6 +20,7 @@ check() { # 種類 URL
   m=$(grep -o '<!-- Cielos Companion -->' <<<"$html" | wc -l | tr -d ' ')
   case "$mode-$1" in
     companion-404) want_d=0 want_c=0 want_m=0 ;;
+    companion-検索結果 | companion-日付) want_d=1 want_c=0 want_m=1 ;;
     companion-*) want_d=1 want_c=1 want_m=1 ;;
     none-記事 | none-固定ページ | none-トップ) want_d=0 want_c=1 want_m=0 ;;
     none-*) want_d=0 want_c=0 want_m=0 ;;

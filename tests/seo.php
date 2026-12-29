@@ -28,51 +28,54 @@ $post   = get_posts( 'numberposts=1' )[0];
 $link   = get_permalink( $post );
 $term   = get_categories( 'orderby=count&order=DESC&number=1' )[0];
 $year   = get_the_date( 'Y', $post );
-$month  = get_the_date( 'm', $post );
-$day    = get_the_date( 'd', $post );
 $user   = (int) get_users( 'number=1&fields=ID' )[0];
-$author = get_author_posts_url( $user );
 
-// 正規 URL。記事と固定ページは WordPress が組み立て、ほかは開かれた URL から計測用のパラメータを落とす
+// 正規 URL。確実に分かるときだけ出し、ほかは空（WordPress も一覧には出さない）
 $canonical = function ( string $name, string $query, string $uri, string $want ) use ( $check, $go ) {
 	$go( $query, $uri );
 	$check( $name, cielos_companion_seo_canonical(), $want );
 };
-$path      = fn( string $url ): string => (string) wp_parse_url( $url, PHP_URL_PATH );
 $home      = untrailingslashit( home_url() );
 $front     = (int) get_option( 'page_on_front' );
-$list      = get_permalink( (int) get_option( 'page_for_posts' ) );
+$list      = (int) get_option( 'page_for_posts' );
 $cat       = get_term_link( $term );
-$x         = '?utm_source=x&fbclid=y';
+$tag       = get_tags( 'number=1' )[0];
+$x         = '?utm_source=x&orderby=title';
 
-$canonical( '記事', "p={$post->ID}", $path( $link ) . $x, $link );
-$canonical( '分割した記事の2ページ目', "p={$post->ID}&page=2", $path( $link ) . "2/$x", $link . '2/' );
+$canonical( '記事', "p={$post->ID}", "/a/$x", $link );
+$canonical( '分割した記事の2ページ目', "p={$post->ID}&page=2", "/a/2/$x", $link . '2/' );
 $canonical( 'トップ', "page_id=$front", "/$x", "$home/" );
-$canonical( 'トップの2ページ目', "page_id=$front&page=2", "/page/2/$x", "$home/page/2/" );
-$canonical( 'カテゴリー', "cat={$term->term_id}", $path( $cat ) . $x, $cat );
-$canonical( 'カテゴリーの2ページ目', "cat={$term->term_id}&posts_per_page=1&paged=2", $path( $cat ) . "page/2/$x", $cat . 'page/2/' );
-$canonical( '記事一覧', 'page_id=' . get_option( 'page_for_posts' ), $path( $list ) . $x, $list );
-$canonical( '記事一覧（大文字の %E8 で開いたとき）', 'page_id=' . get_option( 'page_for_posts' ), strtoupper( $path( $list ) ), $list );
-$canonical( '年', "year=$year", "/$year/$x", get_year_link( (int) $year ) );
-$canonical( '日', "year=$year&monthnum=$month&day=$day", "/$year/$month/$day/$x", get_day_link( (int) $year, (int) $month, (int) $day ) );
-$canonical( '著者', "author=$user", $path( $author ) . $x, $author );
-$canonical( '検索結果', 's=vue', '/?s=vue&utm_source=x', "$home/?s=vue" );
-$canonical( '投稿タイプと年の絞り込み', "post_type=post&year=$year", "/?post_type=post&year=$year&utm_source=x", "$home/?post_type=post&year=$year" );
-$canonical( 'index.php 入りのパーマリンク', 'paged=2&posts_per_page=1', "/index.php/page/2/$x", "$home/index.php/page/2/" );
+$canonical( 'トップの2ページ目', "page_id=$front&page=2", "/page/2/$x", '' );
+$canonical( '記事一覧', "page_id=$list", "/b/$x", get_permalink( $list ) );
+$canonical( '記事一覧の2ページ目', "page_id=$list&posts_per_page=1&paged=2", "/b/page/2/$x", '' );
+$canonical( 'カテゴリー', "cat={$term->term_id}", "/category/furui-oya/{$term->slug}/$x", $cat );
+$canonical( 'カテゴリーの2ページ目', "cat={$term->term_id}&posts_per_page=1&paged=2", "/c/page/2/$x", '' );
+$canonical( 'タグ', "tag_id={$tag->term_id}", "/t/$x", get_term_link( $tag ) );
+$canonical( 'カテゴリー2つ', "category_name={$term->slug},uncategorized", '/', '' );
+$canonical( 'カテゴリーとタグ', "cat={$term->term_id}&tag={$tag->slug}", '/', '' );
+$canonical( 'カテゴリーと年', "cat={$term->term_id}&year=$year", '/', '' );
+$canonical( 'カテゴリーと検索', "cat={$term->term_id}&s=vue", '/', '' );
+$canonical( '年', "year=$year", "/$year/", '' );
+$canonical( '著者', "author=$user", '/', '' );
+$canonical( '検索結果', 's=vue', '/?s=vue', '' );
 
 add_filter( 'pre_option_page_for_posts', $zero = fn() => 0 );
 add_filter( 'pre_option_page_on_front', $zero );
-$canonical( 'トップも投稿ページも未選択', '', "/$x", "$home/" );
+$canonical( 'トップも投稿ページも未選択', '', "/$x", '' );
+add_filter( 'pre_option_show_on_front', $posts = fn() => 'posts' );
+$canonical( '最新の投稿をトップにしたサイト', '', "/$x", "$home/" );
+$canonical( '最新の投稿をトップにしたサイトの2ページ目', 'paged=2&posts_per_page=1', "/page/2/$x", '' );
+remove_filter( 'pre_option_show_on_front', $posts );
 remove_filter( 'pre_option_page_for_posts', $zero );
 remove_filter( 'pre_option_page_on_front', $zero );
 
-add_filter( 'get_the_date', $wareki = fn() => '令和8年' );
-$canonical( '日付の表示を変えているサイトの年', "year=$year", "/$year/", get_year_link( (int) $year ) );
-remove_filter( 'get_the_date', $wareki );
+add_filter( 'get_canonical_url', $other = fn() => 'https://example.test/' );
+$canonical( 'フィルターで変えたトップ', "page_id=$front", '/', 'https://example.test/' );
+remove_filter( 'get_canonical_url', $other );
 
-add_filter( 'home_url', $sub = fn( $url, $path ) => 'https://example.test/blog' . ( $path ? '/' . ltrim( $path, '/' ) : '' ), 10, 2 );
-$canonical( 'サブディレクトリの年', "year=$year", "/blog/$year/$x", "https://example.test/blog/$year/" );
-remove_filter( 'home_url', $sub );
+$go( "year=$year" );
+$html = $head();
+$check( '正規 URL の無いページ', array( str_contains( $html, 'canonical' ), str_contains( $html, 'og:url' ), str_contains( $html, 'og:title' ) ), array( false, false, true ) );
 
 // 説明文
 $go( "cat={$term->term_id}" );
@@ -99,6 +102,14 @@ add_filter( 'post_thumbnail_url', $cdn = fn() => 'https://cdn.example.test/a.png
 $check( 'アイキャッチの URL を差し替えているサイト', array( $meta( 'og:image' ), $meta( 'og:image:width' ) ), array( 'https://cdn.example.test/a.png', null ) );
 remove_filter( 'post_thumbnail_url', $cdn );
 remove_filter( 'get_post_metadata', $thumb );
+
+$gone = fn( $value, $id, $key ) => '_thumbnail_id' === $key ? 99999999 : $value;
+$go( "p={$post->ID}" );
+add_filter( 'get_post_metadata', $gone, 10, 3 );
+add_filter( 'pre_option_cielos_companion_share_image', $chosen = fn() => $image->ID );
+$check( 'アイキャッチの画像が消えている記事', $meta( 'og:image' ), $src[0] );
+remove_filter( 'get_post_metadata', $gone );
+remove_filter( 'pre_option_cielos_companion_share_image', $chosen );
 
 $go( "cat={$term->term_id}" );
 add_filter( 'pre_option_cielos_companion_share_image', $none = fn() => 0 );
