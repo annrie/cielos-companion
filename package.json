@@ -1,13 +1,27 @@
 {
   "name": "cielos-companion",
-  "version": "1.0.0",
+  "type": "module",
+  "version": "1.1.0",
   "private": true,
-  "description": "SEO meta tags and head cleanup for sites running the Cielos theme",
+  "description": "SEO meta tags, head cleanup and custom blocks for sites running the Cielos theme",
   "author": "annrie",
   "license": "GPL-2.0-or-later",
   "repository": "github:annrie/cielos-companion",
   "scripts": {
-    "archive": "bash scripts/package.sh",
-    "test": "wp eval-file tests/seo.php && bash tests/head.sh http://localhost:10008"
+    "dev": "vite build --watch",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "archive": "pnpm build && bash scripts/package.sh",
+    "test": "wp eval-file tests/seo.php && wp eval-file tests/blocks.php && bash tests/head.sh http://localhost:10008"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^8.3.0",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "changelogen": "^0.6.2",
+    "rollup-plugin-external-globals": "^0.13.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vue": "^3.5.46"
   }
 }

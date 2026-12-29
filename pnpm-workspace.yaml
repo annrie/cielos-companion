@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+
+overrides:
+  # @antfu/eslint-config → @eslint/markdown → micromark-extension-math の推移依存。開発用で、配布物には入らない
+  katex@<0.18.2: ^0.18.2
