@@ -1,0 +1,13 @@
+{
+  "name": "cielos-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SEO meta tags and head cleanup for sites running the Cielos theme",
+  "author": "annrie",
+  "license": "GPL-2.0-or-later",
+  "repository": "github:annrie/cielos-companion",
+  "scripts": {
+    "archive": "bash scripts/package.sh",
+    "test": "bash tests/head.sh http://localhost:10008"
+  }
+}
