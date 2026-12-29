@@ -60,6 +60,8 @@ Yes. The only part that needs Cielos is the look of the heading block. With othe
 
 = 1.1.0 =
 * Added the two blocks from Cielos 1.0.49 (`uno/theme-heading` and `uno/my-block`). Existing posts keep working. While an older Cielos is active, the theme's own blocks are used.
+* Fixed: headings containing `&` or `<` showed entities or broke the block when reopened.
+* Fixed: undo and redo of the heading text did not show in the editor.
 
 = 1.0.0 =
 * First release. SEO meta tags and head cleanup moved from Cielos 1.0.48.
