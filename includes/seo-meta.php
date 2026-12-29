@@ -12,8 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// cielos v1.0.48 までは、テーマも同じタグを出す。二重にならないように止める
-add_filter( 'cielos_seo_meta_enabled', '__return_false' );
+/**
+ * テーマの出力を止める。cielos v1.0.48 までは、テーマも同じタグを出すため。
+ */
+function cielos_companion_stop_theme_seo(): bool {
+	return false;
+}
+add_filter( 'cielos_seo_meta_enabled', 'cielos_companion_stop_theme_seo', PHP_INT_MAX );
 
 /**
  * 出してよいか。SEO プラグインが有効なら、そちらに任せる。
@@ -34,12 +39,17 @@ function cielos_companion_seo_enabled(): bool {
 		return false;
 	}
 
+	// テーマのタグを止めていたサイトでは、こちらも出さない。自分が足した分を外して確かめる
+	remove_filter( 'cielos_seo_meta_enabled', 'cielos_companion_stop_theme_seo', PHP_INT_MAX );
+	$enabled = (bool) apply_filters( 'cielos_seo_meta_enabled', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- テーマのフィルター.
+	add_filter( 'cielos_seo_meta_enabled', 'cielos_companion_stop_theme_seo', PHP_INT_MAX );
+
 	/**
 	 * SEO のタグを出すかどうか。
 	 *
 	 * @param bool $enabled 出すなら true。
 	 */
-	return (bool) apply_filters( 'cielos_companion_seo_enabled', true );
+	return (bool) apply_filters( 'cielos_companion_seo_enabled', $enabled );
 }
 
 /**
@@ -68,8 +78,8 @@ function cielos_companion_seo_description(): string {
 		if ( $term instanceof WP_Term ) {
 			$desc = $term->description;
 			if ( '' === $desc ) {
-				/* translators: %s: タクソノミーの名前 */
-				$desc = sprintf( __( '%sに関する記事の一覧です。', 'cielos-companion' ), $term->name );
+				/* translators: %s: category or tag name. */
+				$desc = sprintf( __( 'Posts about %s', 'cielos-companion' ), $term->name );
 			}
 		}
 	} elseif ( is_home() && ! is_front_page() ) {
@@ -93,49 +103,72 @@ function cielos_companion_seo_description(): string {
 }
 
 /**
- * 共有されたときの画像の URL。アイキャッチがあればそれ、無ければ既定の画像。
+ * 共有されたときの画像。アイキャッチがあればそれ、無ければカスタマイザーで選んだもの。
+ *
+ * @return array{url: string, width: int, height: int}|null どちらも無ければ null。
  */
-function cielos_companion_seo_image(): string {
-	if ( is_singular() && has_post_thumbnail() ) {
-		$url = get_the_post_thumbnail_url( null, 'full' );
-		if ( $url ) {
-			return $url;
+function cielos_companion_seo_image(): ?array {
+	$ids = array( (int) get_option( 'cielos_companion_share_image' ) );
+	if ( is_singular() ) {
+		array_unshift( $ids, (int) get_post_thumbnail_id() );
+	}
+	foreach ( array_filter( $ids ) as $id ) {
+		$src = wp_get_attachment_image_src( $id, 'full' );
+		if ( $src ) {
+			return array(
+				'url'    => $src[0],
+				'width'  => (int) $src[1],
+				'height' => (int) $src[2],
+			);
 		}
 	}
-	return plugins_url( 'assets/og-default.png', CIELOS_COMPANION_FILE );
+	return null;
 }
 
 /**
- * 今のページの正規 URL。
+ * 今のページの正規 URL。決められないページでは空。
  */
 function cielos_companion_seo_canonical(): string {
-	if ( is_front_page() ) {
-		return home_url( '/' );
-	}
 	if ( is_singular() ) {
-		return (string) get_permalink();
-	}
-	if ( is_category() || is_tag() || is_tax() ) {
-		$link = get_term_link( get_queried_object() );
-		return is_wp_error( $link ) ? home_url( '/' ) : (string) $link;
-	}
-	if ( is_home() ) {
-		$page_for_posts = (int) get_option( 'page_for_posts' );
-		if ( $page_for_posts ) {
-			return (string) get_permalink( $page_for_posts );
-		}
-	}
-	if ( is_search() ) {
-		return (string) get_search_link();
+		// 分割した記事とコメントの2ページ目以降も、WordPress が組み立てる
+		$url = wp_get_canonical_url();
+		return $url ? $url : (string) get_permalink();
 	}
 
-	// 日付や著者の一覧など。サブディレクトリに置いたサイトで、パスが二重にならないようにする
-	$path = add_query_arg( array() );
-	$home = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
-	if ( '' !== $home && str_starts_with( $path, $home . '/' ) ) {
-		$path = substr( $path, strlen( $home ) );
+	$url = '';
+	if ( is_front_page() ) {
+		$url = home_url( '/' );
+	} elseif ( is_home() ) {
+		$url = get_permalink( (int) get_option( 'page_for_posts' ) );
+	} elseif ( is_category() || is_tag() || is_tax() ) {
+		$url = get_term_link( get_queried_object() );
+	} elseif ( is_search() ) {
+		$url = get_search_link();
+	} elseif ( is_author() ) {
+		$url = get_author_posts_url( get_queried_object_id() );
+	} elseif ( is_post_type_archive() ) {
+		$post_types = (array) get_query_var( 'post_type' );
+		$url        = get_post_type_archive_link( (string) reset( $post_types ) );
+	} elseif ( is_day() ) {
+		$url = get_day_link( (int) get_the_date( 'Y' ), (int) get_the_date( 'm' ), (int) get_the_date( 'd' ) );
+	} elseif ( is_month() ) {
+		$url = get_month_link( (int) get_the_date( 'Y' ), (int) get_the_date( 'm' ) );
+	} elseif ( is_year() ) {
+		$url = get_year_link( (int) get_the_date( 'Y' ) );
 	}
-	return home_url( $path );
+	if ( ! is_string( $url ) || '' === $url ) {
+		return '';
+	}
+
+	$paged = (int) get_query_var( 'paged' );
+	if ( $paged < 2 ) {
+		return $url;
+	}
+	global $wp_rewrite;
+	if ( ! $wp_rewrite->using_permalinks() || str_contains( $url, '?' ) ) {
+		return add_query_arg( 'paged', $paged, $url );
+	}
+	return trailingslashit( $url ) . user_trailingslashit( $wp_rewrite->pagination_base . '/' . $paged, 'paged' );
 }
 
 /**
@@ -167,9 +200,6 @@ function cielos_companion_seo_output(): void {
 		return;
 	}
 
-	// 下で canonical を出すので、WordPress 標準のもの（優先度 10）は外す
-	remove_action( 'wp_head', 'rel_canonical' );
-
 	$title     = cielos_companion_seo_title();
 	$desc      = cielos_companion_seo_description();
 	$canonical = cielos_companion_seo_canonical();
@@ -178,16 +208,26 @@ function cielos_companion_seo_output(): void {
 
 	echo "\n<!-- Cielos Companion -->\n";
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
-	printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
+	if ( '' !== $canonical ) {
+		// WordPress 標準の canonical（優先度 10）と二重にしない
+		remove_action( 'wp_head', 'rel_canonical' );
+		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
+	}
 
 	printf( '<meta property="og:type" content="%s">' . "\n", esc_attr( $type ) );
 	printf( '<meta property="og:title" content="%s">' . "\n", esc_attr( $title ) );
 	printf( '<meta property="og:description" content="%s">' . "\n", esc_attr( $desc ) );
-	printf( '<meta property="og:url" content="%s">' . "\n", esc_url( $canonical ) );
+	if ( '' !== $canonical ) {
+		printf( '<meta property="og:url" content="%s">' . "\n", esc_url( $canonical ) );
+	}
 	printf( '<meta property="og:site_name" content="%s">' . "\n", esc_attr( get_bloginfo( 'name' ) ) );
-	printf( '<meta property="og:image" content="%s">' . "\n", esc_url( $image ) );
-	echo '<meta property="og:image:width" content="1200">' . "\n";
-	echo '<meta property="og:image:height" content="630">' . "\n";
+	if ( $image ) {
+		printf( '<meta property="og:image" content="%s">' . "\n", esc_url( $image['url'] ) );
+		if ( $image['width'] > 0 && $image['height'] > 0 ) {
+			printf( '<meta property="og:image:width" content="%d">' . "\n", (int) $image['width'] );
+			printf( '<meta property="og:image:height" content="%d">' . "\n", (int) $image['height'] );
+		}
+	}
 	printf( '<meta property="og:locale" content="%s">' . "\n", esc_attr( get_locale() ) );
 
 	if ( 'article' === $type ) {
@@ -204,10 +244,12 @@ function cielos_companion_seo_output(): void {
 		}
 	}
 
-	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+	printf( '<meta name="twitter:card" content="%s">' . "\n", $image ? 'summary_large_image' : 'summary' );
 	printf( '<meta name="twitter:title" content="%s">' . "\n", esc_attr( $title ) );
 	printf( '<meta name="twitter:description" content="%s">' . "\n", esc_attr( $desc ) );
-	printf( '<meta name="twitter:image" content="%s">' . "\n", esc_url( $image ) );
+	if ( $image ) {
+		printf( '<meta name="twitter:image" content="%s">' . "\n", esc_url( $image['url'] ) );
+	}
 	echo "<!-- /Cielos Companion -->\n\n";
 }
 add_action( 'wp_head', 'cielos_companion_seo_output', 2 );

@@ -9,6 +9,7 @@
  * Author: annrie
  * Author URI: https://phantomoon.com
  * Text Domain: cielos-companion
+ * Domain Path: /languages
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -22,5 +23,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 const CIELOS_COMPANION_VERSION = '1.0.0';
 const CIELOS_COMPANION_FILE    = __FILE__;
 
+add_action(
+	'init',
+	function (): void {
+		load_plugin_textdomain( 'cielos-companion', false, dirname( plugin_basename( CIELOS_COMPANION_FILE ) ) . '/languages' );
+	}
+);
+
 require_once __DIR__ . '/includes/seo-meta.php';
+require_once __DIR__ . '/includes/share-image.php';
 require_once __DIR__ . '/includes/head-cleanup.php';

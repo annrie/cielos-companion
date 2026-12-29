@@ -21,8 +21,10 @@ function cielos_companion_head_cleanup(): void {
 	remove_action( 'wp_head', 'wp_shortlink_wp_head' );
 	remove_action( 'wp_head', 'wp_generator' );
 
-	// 絵文字。wp_print_styles から外すと、WordPress は絵文字の CSS も出さない
+	// 絵文字。wp_print_styles から外すと、WordPress は埋め込み用の画面でも絵文字の CSS を出さない。
+	// スクリプトだけ残ると絵文字が大きく出るので、embed_head からも外す
 	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'embed_head', 'print_emoji_detection_script' );
 	remove_action( 'wp_print_styles', 'print_emoji_styles' );
 
 	// RSS に出る WordPress の版

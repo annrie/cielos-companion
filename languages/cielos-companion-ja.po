@@ -1,0 +1,56 @@
+# Copyright (C) 2026 annrie
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cielos Companion 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/annrie/cielos-companion/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-29T01:17:30+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: cielos-companion\n"
+
+#. Plugin Name of the plugin
+#: cielos-companion.php
+msgid "Cielos Companion"
+msgstr "Cielos Companion"
+
+#. Plugin URI of the plugin
+#: cielos-companion.php
+msgid "https://github.com/annrie/cielos-companion"
+msgstr "https://github.com/annrie/cielos-companion"
+
+#. Description of the plugin
+#: cielos-companion.php
+msgid "Adds SEO meta tags and head cleanup to sites running the Cielos theme."
+msgstr "Cielos テーマのサイトに、SEO のタグを足し、head を整理します。"
+
+#. Author of the plugin
+#: cielos-companion.php
+msgid "annrie"
+msgstr "annrie"
+
+#. Author URI of the plugin
+#: cielos-companion.php
+msgid "https://phantomoon.com"
+msgstr "https://phantomoon.com"
+
+#. translators: %s: category or tag name.
+#: includes/seo-meta.php:82
+#, php-format
+msgid "Posts about %s"
+msgstr "%sに関する記事の一覧です。"
+
+#: includes/share-image.php:33
+msgid "Share image"
+msgstr "共有用の画像"
+
+#: includes/share-image.php:34
+msgid "Shown when a page without a featured image is shared. 1200 x 630 pixels works best."
+msgstr "アイキャッチの無いページが共有されたときに表示します。1200×630 ピクセルが目安です。"

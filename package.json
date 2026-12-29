@@ -8,6 +8,6 @@
   "repository": "github:annrie/cielos-companion",
   "scripts": {
     "archive": "bash scripts/package.sh",
-    "test": "bash tests/head.sh http://localhost:10008"
+    "test": "wp eval-file tests/seo.php && bash tests/head.sh http://localhost:10008"
   }
 }

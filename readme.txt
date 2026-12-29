@@ -12,18 +12,18 @@ Adds SEO meta tags and head cleanup to sites running the Cielos theme.
 
 == Description ==
 
-Themes should not handle SEO, so these features were moved out of the Cielos theme into this plugin. It has no settings: activate it and it works.
+Themes should not handle SEO, so these features were moved out of the Cielos theme into this plugin. Activate it and it works. The only setting is the share image.
 
 * Meta description, canonical URL, Open Graph and Twitter Card tags for posts, pages, archives and search results
-* A default share image for pages without a featured image
+* A share image for pages without a featured image, chosen under Appearance > Customize > Site Identity
 * Removes tags most sites do not need from the head: RSD link, feed links, shortlink, the WordPress version and the emoji script
 
 If Yoast SEO, All in One SEO, SEOPress, Rank Math or SEO SIMPLE PACK is active, this plugin does not print any SEO tags.
 
-テーマに SEO の機能を入れない方針に合わせて、Cielos テーマから分けたプラグインです。設定はありません。有効にすると働きます。
+テーマに SEO の機能を入れない方針に合わせて、Cielos テーマから分けたプラグインです。有効にすると働きます。設定は、共有用の画像だけです。
 
 * 記事・固定ページ・一覧・検索結果に、説明文、正規 URL、OGP、Twitter Card のタグを出します
-* アイキャッチの無いページには、共有用の既定の画像を使います
+* アイキャッチの無いページで使う共有用の画像を、「外観」→「カスタマイズ」→「サイト基本情報」で選べます
 * 多くのサイトで使わないタグ（RSD、フィードへのリンク、短縮 URL、WordPress の版、絵文字のスクリプト）を head から外します
 
 Yoast SEO、All in One SEO、SEOPress、Rank Math、SEO SIMPLE PACK のどれかが有効なときは、SEO のタグを出しません。
@@ -32,6 +32,7 @@ Yoast SEO、All in One SEO、SEOPress、Rank Math、SEO SIMPLE PACK のどれか
 
 1. Upload the plugin and activate it.
 2. If you use Cielos 1.0.48 or older, activate this plugin first and update the theme afterwards. The tags are not printed twice while both are in place.
+3. Choose a share image under Appearance > Customize > Site Identity. The theme's built-in image is no longer used.
 
 == Frequently Asked Questions ==
 
@@ -40,6 +41,8 @@ Yoast SEO、All in One SEO、SEOPress、Rank Math、SEO SIMPLE PACK のどれか
 Add this to your child theme or a small plugin:
 
 `add_filter( 'cielos_companion_seo_enabled', '__return_false' );`
+
+The theme's old filter, `cielos_seo_meta_enabled`, still works.
 
 = Does it work with other themes? =
 
@@ -50,6 +53,9 @@ Yes. Nothing in the plugin depends on the theme.
 = 1.0.0 =
 * First release. SEO meta tags and head cleanup moved from Cielos 1.0.48.
 * The content of password-protected posts is no longer used as the meta description.
+* The canonical URL now points to the right page on page 2 and later, and no longer contains tracking parameters on date and author archives.
+* The size of the share image is the actual size of the image.
+* The built-in share image was replaced with a setting.
 
 == Credits ==
 
