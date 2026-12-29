@@ -28,8 +28,8 @@ msgstr "https://github.com/annrie/cielos-companion"
 
 #. Description of the plugin
 #: cielos-companion.php
-msgid "Adds SEO meta tags and head cleanup to sites running the Cielos theme."
-msgstr "Cielos テーマのサイトに、SEO のタグを足し、head を整理します。"
+msgid "Adds SEO meta tags, head cleanup and custom blocks to sites running the Cielos theme."
+msgstr "Cielos テーマのサイトに、SEO のタグと独自ブロックを足し、head を整理します。"
 
 #. Author of the plugin
 #: cielos-companion.php
