@@ -108,67 +108,53 @@ function cielos_companion_seo_description(): string {
  * @return array{url: string, width: int, height: int}|null どちらも無ければ null。
  */
 function cielos_companion_seo_image(): ?array {
-	$ids = array( (int) get_option( 'cielos_companion_share_image' ) );
-	if ( is_singular() ) {
-		array_unshift( $ids, (int) get_post_thumbnail_id() );
+	$id  = (int) get_option( 'cielos_companion_share_image' );
+	$url = '';
+	if ( is_singular() && has_post_thumbnail() ) {
+		$id  = (int) get_post_thumbnail_id();
+		$url = (string) get_the_post_thumbnail_url( null, 'full' );
 	}
-	foreach ( array_filter( $ids ) as $id ) {
-		$src = wp_get_attachment_image_src( $id, 'full' );
-		if ( $src ) {
-			return array(
-				'url'    => $src[0],
-				'width'  => (int) $src[1],
-				'height' => (int) $src[2],
-			);
-		}
+
+	$src = $id ? wp_get_attachment_image_src( $id, 'full' ) : false;
+	if ( '' === $url ) {
+		$url = $src ? $src[0] : '';
 	}
-	return null;
+	if ( '' === $url ) {
+		return null;
+	}
+
+	// URL をフィルターで差し替えているサイトでは、寸法が分からない
+	$known = $src && $src[0] === $url;
+	return array(
+		'url'    => $url,
+		'width'  => $known ? (int) $src[1] : 0,
+		'height' => $known ? (int) $src[2] : 0,
+	);
 }
 
 /**
- * 今のページの正規 URL。決められないページでは空。
+ * 今のページの正規 URL。
  */
 function cielos_companion_seo_canonical(): string {
-	if ( is_singular() ) {
-		// 分割した記事とコメントの2ページ目以降も、WordPress が組み立てる
+	// 記事と固定ページは WordPress が組み立てる。固定ページをトップにしたときの2ページ目だけは、
+	// WordPress も正しい URL（/page/2/）を返せないので、下の処理に回す
+	if ( is_singular() && ! is_front_page() ) {
 		$url = wp_get_canonical_url();
 		return $url ? $url : (string) get_permalink();
 	}
 
-	$url = '';
-	if ( is_front_page() ) {
-		$url = home_url( '/' );
-	} elseif ( is_home() ) {
-		$url = get_permalink( (int) get_option( 'page_for_posts' ) );
-	} elseif ( is_category() || is_tag() || is_tax() ) {
-		$url = get_term_link( get_queried_object() );
-	} elseif ( is_search() ) {
-		$url = get_search_link();
-	} elseif ( is_author() ) {
-		$url = get_author_posts_url( get_queried_object_id() );
-	} elseif ( is_post_type_archive() ) {
-		$post_types = (array) get_query_var( 'post_type' );
-		$url        = get_post_type_archive_link( (string) reset( $post_types ) );
-	} elseif ( is_day() ) {
-		$url = get_day_link( (int) get_the_date( 'Y' ), (int) get_the_date( 'm' ), (int) get_the_date( 'd' ) );
-	} elseif ( is_month() ) {
-		$url = get_month_link( (int) get_the_date( 'Y' ), (int) get_the_date( 'm' ) );
-	} elseif ( is_year() ) {
-		$url = get_year_link( (int) get_the_date( 'Y' ) );
-	}
-	if ( ! is_string( $url ) || '' === $url ) {
-		return '';
-	}
+	// ほかは、開かれた URL から、WordPress が知らないパラメータ（計測用など）を落として使う。
+	// 種類ごとに組み立てると、ページ送りや絞り込みの組み合わせで別のページを指してしまう
+	$uri = add_query_arg( array() );
+	wp_parse_str( (string) wp_parse_url( $uri, PHP_URL_QUERY ), $args );
+	$unknown = array_diff( array_keys( $args ), $GLOBALS['wp']->public_query_vars );
+	$uri     = remove_query_arg( $unknown, $uri );
 
-	$paged = (int) get_query_var( 'paged' );
-	if ( $paged < 2 ) {
-		return $url;
-	}
-	global $wp_rewrite;
-	if ( ! $wp_rewrite->using_permalinks() || str_contains( $url, '?' ) ) {
-		return add_query_arg( 'paged', $paged, $url );
-	}
-	return trailingslashit( $url ) . user_trailingslashit( $wp_rewrite->pagination_base . '/' . $paged, 'paged' );
+	// WordPress の URL にそろえて、%E8 のような表記は小文字にする
+	$uri = preg_replace_callback( '/%[0-9A-F]{2}/i', fn( $m ) => strtolower( $m[0] ), $uri );
+
+	// home_url() にパスが付いていても二重にならないよう、ホストまでを使う
+	return preg_replace( '#^(https?://[^/]+).*$#', '$1', home_url() ) . $uri;
 }
 
 /**
@@ -208,18 +194,14 @@ function cielos_companion_seo_output(): void {
 
 	echo "\n<!-- Cielos Companion -->\n";
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
-	if ( '' !== $canonical ) {
-		// WordPress 標準の canonical（優先度 10）と二重にしない
-		remove_action( 'wp_head', 'rel_canonical' );
-		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
-	}
+	// WordPress 標準の canonical（優先度 10）と二重にしない
+	remove_action( 'wp_head', 'rel_canonical' );
+	printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $canonical ) );
 
 	printf( '<meta property="og:type" content="%s">' . "\n", esc_attr( $type ) );
 	printf( '<meta property="og:title" content="%s">' . "\n", esc_attr( $title ) );
 	printf( '<meta property="og:description" content="%s">' . "\n", esc_attr( $desc ) );
-	if ( '' !== $canonical ) {
-		printf( '<meta property="og:url" content="%s">' . "\n", esc_url( $canonical ) );
-	}
+	printf( '<meta property="og:url" content="%s">' . "\n", esc_url( $canonical ) );
 	printf( '<meta property="og:site_name" content="%s">' . "\n", esc_attr( get_bloginfo( 'name' ) ) );
 	if ( $image ) {
 		printf( '<meta property="og:image" content="%s">' . "\n", esc_url( $image['url'] ) );
