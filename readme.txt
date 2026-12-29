@@ -4,7 +4,7 @@ Tags: seo, open graph, canonical, blocks, heading
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,9 @@ WordPress itself still prints a canonical URL on posts and pages. If your site p
 Yes. The only part that needs Cielos is the look of the heading block. With other themes, its headings appear without decoration.
 
 == Changelog ==
+
+= 1.1.1 =
+* Security: hardened how the heading block removes its own `span` wrapper. In older browsers, a crafted heading saved by another author could have turned into unsafe HTML when recovered in the editor.
 
 = 1.1.0 =
 * Added the two blocks from Cielos 1.0.49 (`uno/theme-heading` and `uno/my-block`). Existing posts keep working. While an older Cielos is active, the theme's own blocks are used.

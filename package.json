@@ -1,7 +1,7 @@
 {
   "name": "cielos-companion",
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "SEO meta tags, head cleanup and custom blocks for sites running the Cielos theme",
   "author": "annrie",
