@@ -8,7 +8,7 @@ body.page-template-page-hero-showcase.header-pattern-transparent .site-wrapper {
 /* このページでは透明ヘッダーを重ねず、地の色を敷いて上に固定する */
 body.page-template-page-hero-showcase #header.header-transparent {
   position: sticky !important;
-  top: 0 !important;
+  top: var(--wp-admin-bar-h, 0px) !important; /* 管理バーの高さ。テーマが決める */
   background: var(--header-bg) !important;
   background-color: var(--header-bg) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
