@@ -2,6 +2,7 @@
 (() => {
   const root = document.documentElement
   const header = document.getElementById('header')
+  const menu = document.getElementById('mobile-menu')
   const admin = document.getElementById('wpadminbar')
   const nav = document.querySelector('nav.hero-showcase-nav')
   if (!nav)
@@ -16,7 +17,8 @@
 
   const syncHeaderOffsets = () => {
     const adminH = admin ? admin.offsetHeight : 0
-    const headerH = header ? header.offsetHeight : 64
+    // スマホのメニューは #header の中で開くので、その分は数えない(アドレスバーの伸び縮みで、開いたまま測ることがある)
+    const headerH = header ? header.offsetHeight - (menu ? menu.offsetHeight : 0) : 64
     // ヘッダー高さに管理バー分を足して、showcase nav の top を確定
     root.style.setProperty('--hero-showcase-nav-top', `${headerH + adminH}px`)
   }
