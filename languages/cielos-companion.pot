@@ -1,15 +1,15 @@
-# Copyright (C) 2026 annrie
+# Copyright (C) 2027 annrie
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cielos Companion 1.1.1\n"
+"Project-Id-Version: Cielos Companion 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/annrie/cielos-companion/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T02:26:45+00:00\n"
+"POT-Creation-Date: 2027-01-01T03:06:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cielos-companion\n"
@@ -37,6 +37,135 @@ msgstr ""
 #. Author URI of the plugin
 #: cielos-companion.php
 msgid "https://phantomoon.com"
+msgstr ""
+
+#: includes/hero-showcase.php:31
+msgid "Hero Showcase"
+msgstr ""
+
+#: includes/hero-showcase.php:69
+msgid "Record Sleeve"
+msgstr ""
+
+#: includes/hero-showcase.php:70
+msgid "Record Sleeve — flip it over to switch between the day side and the night side"
+msgstr ""
+
+#: includes/hero-showcase.php:74
+msgid "Written in the Sand"
+msgstr ""
+
+#: includes/hero-showcase.php:75
+msgid "Written in the Sand — a wave washes the title away and switches between noon and dusk"
+msgstr ""
+
+#: includes/hero-showcase.php:79
+msgid "Summer Weather Map"
+msgstr ""
+
+#: includes/hero-showcase.php:80
+msgid "Summer Weather Map — a passing front switches between noon and dusk"
+msgstr ""
+
+#: includes/hero-showcase.php:84
+msgid "Office Windows"
+msgstr ""
+
+#: includes/hero-showcase.php:85
+msgid "Office Windows (for companies) — a window-cleaning gondola switches between day and night. The company name is fictional"
+msgstr ""
+
+#: includes/hero-showcase.php:86
+#: includes/hero-showcase.php:93
+msgid "Sorano Industries"
+msgstr ""
+
+#: includes/hero-showcase.php:90
+msgid "Departure Board"
+msgstr ""
+
+#: includes/hero-showcase.php:91
+msgid "Departure Board (for companies) — a plane takes off and switches between day and night. The company name and the news are fictional"
+msgstr ""
+
+#: includes/hero-showcase.php:95
+msgid "Closed for the New Year holidays"
+msgstr ""
+
+#: includes/hero-showcase.php:95
+msgid "Notice"
+msgstr ""
+
+#: includes/hero-showcase.php:96
+msgid "Our new seaside factory is complete"
+msgstr ""
+
+#: includes/hero-showcase.php:96
+msgid "News"
+msgstr ""
+
+#: includes/hero-showcase.php:97
+msgid "Meet us at the career fair"
+msgstr ""
+
+#: includes/hero-showcase.php:97
+msgid "Careers"
+msgstr ""
+
+#: includes/hero-showcase.php:103
+msgid "Shop Sign"
+msgstr ""
+
+#: includes/hero-showcase.php:104
+msgid "Shop Sign (for shops) — turn on the lights to switch between day and night. The sign on the door follows the opening hours. The shop name and the hours are fictional"
+msgstr ""
+
+#: includes/hero-showcase.php:106
+msgid "Aozora Bakery"
+msgstr ""
+
+#: includes/hero-showcase.php:107
+msgid "Fresh bread in a town by the sea"
+msgstr ""
+
+#: includes/hero-showcase.php:113
+msgid "Window Light"
+msgstr ""
+
+#: includes/hero-showcase.php:114
+msgid "Window Light (photo) — press the wall switch and the sun goes down. One photo is enough; the theme makes the night colors"
+msgstr ""
+
+#: includes/hero-showcase.php:119
+msgid "Linen in the Wind"
+msgstr ""
+
+#: includes/hero-showcase.php:120
+msgid "Linen in the Wind (photo) — pull the rope to bring in the night cloth. One photo is enough; the theme makes the night colors. The shop name is fictional"
+msgstr ""
+
+#: includes/hero-showcase.php:121
+msgid "Sora Flowers"
+msgstr ""
+
+#: includes/hero-showcase.php:121
+msgid "Seasonal flowers, gathered under the sky"
+msgstr ""
+
+#: includes/hero-showcase.php:125
+msgid "Misted Glass"
+msgstr ""
+
+#: includes/hero-showcase.php:126
+msgid "Misted Glass (photo) — the photo shows through the name written on a misted window. Breathe on it to turn it to night. One photo is enough; the theme makes the night colors. The shop name is fictional"
+msgstr ""
+
+#: includes/hero-showcase.php:127
+msgid "Cafe Amayadori"
+msgstr ""
+
+#: includes/hero-showcase.php:127
+msgid "Window seats and dark roast coffee"
 msgstr ""
 
 #. translators: %s: category or tag name.

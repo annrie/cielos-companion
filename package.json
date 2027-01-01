@@ -1,7 +1,7 @@
 {
   "name": "cielos-companion",
   "type": "module",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "SEO meta tags, head cleanup and custom blocks for sites running the Cielos theme",
   "author": "annrie",
@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "archive": "pnpm build && bash scripts/package.sh",
-    "test": "wp eval-file tests/seo.php && wp eval-file tests/blocks.php && bash tests/head.sh http://localhost:10008"
+    "test": "wp eval-file tests/seo.php && wp eval-file tests/blocks.php && wp eval-file tests/hero-showcase.php && bash tests/head.sh http://localhost:10008"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^8.3.0",
