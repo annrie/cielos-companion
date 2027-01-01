@@ -36,10 +36,12 @@ add_filter( 'theme_page_templates', 'cielos_companion_page_templates' );
 
 /**
  * 「Hero Showcase」を選んだページで、このプラグインのテンプレートを使う。
+ * template_include は、ほかのサイトに埋め込むカード（/embed/）などでも動くので使わない。
  *
- * @param string $template WordPress が選んだファイル。
+ * @param string $template WordPress が選んだファイル。ほかのプラグインが文字列以外を返すことがある。
+ * @return string
  */
-function cielos_companion_hero_showcase_template( string $template ): string {
+function cielos_companion_hero_showcase_template( $template ) {
 	if ( ! is_page_template( CIELOS_COMPANION_SHOWCASE ) || post_password_required() || ! cielos_companion_has_hero_showcase() ) {
 		return $template;
 	}
@@ -54,7 +56,7 @@ function cielos_companion_hero_showcase_template( string $template ): string {
 	);
 	return plugin_dir_path( CIELOS_COMPANION_FILE ) . 'templates/hero-showcase.php';
 }
-add_filter( 'template_include', 'cielos_companion_hero_showcase_template' );
+add_filter( 'page_template', 'cielos_companion_hero_showcase_template' );
 
 /**
  * 並べる見本。足すときは1行加える。

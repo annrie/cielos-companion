@@ -1,5 +1,10 @@
 /* ヒーローの見本を並べるページ。色と字の大きさは Cielos テーマの変数（--c-*・--header-*・--text-sm-*）に合わせる */
 
+/* 透明ヘッダーのとき、テーマは本文の上をヘッダーの高さ分だけ空ける。このページではヘッダーを流れの中に戻すので要らない */
+body.page-template-page-hero-showcase.header-pattern-transparent .site-wrapper {
+  padding-top: 0;
+}
+
 /* このページでは透明ヘッダーを重ねず、地の色を敷いて上に固定する */
 body.page-template-page-hero-showcase #header.header-transparent {
   position: sticky !important;

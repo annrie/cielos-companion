@@ -31,18 +31,28 @@ $other = get_posts(
 	)
 )[0] ?? null;
 
-// template_include に渡ってくる場面を、ページごとに作る
-$included = function ( ?WP_Post $target ): string {
-	query_posts( array( 'page_id' => $target->ID ?? 0 ) );
-	$result = apply_filters( 'template_include', '/もとのファイル.php' );
-	wp_reset_query();
-	return $result;
+// 実際に開いて、見本の入れ物がいくつ出るかを数える
+$mounts = function ( string $url ): int {
+	$response = wp_remote_get( $url, array( 'timeout' => 20 ) );
+	return is_wp_error( $response ) ? -1 : substr_count( wp_remote_retrieve_body( $response ), 'class="hero-showcase-mount"' );
 };
 
 $check( '「テンプレート」の一覧に1つだけ出る', 1 === count( array_filter( array_keys( wp_get_theme()->get_page_templates() ), fn( string $key ): bool => CIELOS_COMPANION_SHOWCASE === $key ) ) );
 if ( $page && $other ) {
-	$check( "見本ページは $by のテンプレートを使う", ( 'plugin' === $by ? $file : '/もとのファイル.php' ) === $included( $page ) );
-	$check( 'ほかの固定ページには手を出さない', '/もとのファイル.php' === $included( $other ) );
+	$url = get_permalink( $page );
+	$css = str_contains( wp_remote_retrieve_body( wp_remote_get( $url, array( 'timeout' => 20 ) ) ), 'cielos-companion/assets/hero-showcase.css' );
+	$check( '見本ページに、見本が全部出る', count( cielos_companion_hero_samples() ) === $mounts( $url ) );
+	$check( "見本ページは $by のテンプレートを使う", ( 'plugin' === $by ) === $css );
+	$check( 'ほかの固定ページには手を出さない', 0 === $mounts( get_permalink( $other ) ) );
+	$check( 'ほかのサイトに埋め込むカードには手を出さない', 0 === $mounts( get_post_embed_url( $page ) ) );
+	$failure = '';
+	try {
+		apply_filters( 'template_include', null );
+		apply_filters( 'page_template', null, 'page', array() );
+	} catch ( TypeError $error ) {
+		$failure = $error->getMessage();
+	}
+	$check( 'ほかのプラグインが null を返しても止まらない', '' === $failure );
 } else {
 	echo "－ 「Hero Showcase」を選んだ固定ページが無いので、読み込みは確かめていません\n";
 }
