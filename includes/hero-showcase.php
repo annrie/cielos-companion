@@ -45,7 +45,7 @@ function cielos_companion_hero_showcase_template( $template ) {
 	if ( ! is_page_template( CIELOS_COMPANION_SHOWCASE ) || post_password_required() || ! cielos_companion_has_hero_showcase() ) {
 		return $template;
 	}
-	// テーマの CSS より後に読む。透明ヘッダーの指定を上書きするため
+	// テーマの CSS より後に読む。.site-wrapper の overflow などの指定を上書きするため
 	add_action(
 		'wp_enqueue_scripts',
 		function (): void {

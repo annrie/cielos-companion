@@ -3,7 +3,7 @@
  * Plugin Name: Cielos Companion
  * Plugin URI: https://github.com/annrie/cielos-companion
  * Description: Adds SEO meta tags, head cleanup and custom blocks to sites running the Cielos theme.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: annrie
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const CIELOS_COMPANION_VERSION = '1.2.0';
+const CIELOS_COMPANION_VERSION = '1.2.1';
 const CIELOS_COMPANION_FILE    = __FILE__;
 
 add_action(

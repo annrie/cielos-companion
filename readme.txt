@@ -4,7 +4,7 @@ Tags: seo, open graph, canonical, blocks, heading
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,10 @@ WordPress itself still prints a canonical URL on posts and pages. If your site p
 Yes. The only part that needs Cielos is the look of the heading block. With other themes, its headings appear without decoration.
 
 == Changelog ==
+
+= 1.2.1 =
+* The "Hero Showcase" page uses the same header as other pages. The header and the menu button stay on screen near the footer, and the current menu item is easier to read in light mode. Needs Cielos 1.1.2 or later for the solid header color; update the theme first.
+* Fixed: after the address bar showed or hid while the mobile menu was open, the row of sample links moved down the page.
 
 = 1.2.0 =
 * Added the "Hero Showcase" page template from Cielos 1.0.55. Pages that use it keep working. While an older Cielos is active, the theme's own template is used.
