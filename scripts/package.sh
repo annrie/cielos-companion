@@ -26,7 +26,7 @@ out="$root/packaged/$name-$version.zip"
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
 mkdir -p "$root/packaged" "$temp/$name"
-cp -R "$root/$name.php" "$root/readme.txt" "$root/LICENSE" "$root/uninstall.php" "$root/includes" "$root/languages" "$root/build" "$temp/$name/"
+cp -R "$root/$name.php" "$root/readme.txt" "$root/LICENSE" "$root/uninstall.php" "$root/includes" "$root/templates" "$root/assets" "$root/languages" "$root/build" "$temp/$name/"
 find "$temp" -name .DS_Store -delete
 rm -f "$out"
 (cd "$temp" && zip -rq "$out" "$name")

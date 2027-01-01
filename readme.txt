@@ -4,7 +4,7 @@ Tags: seo, open graph, canonical, blocks, heading
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ Themes should not handle SEO or register blocks, so these features were moved ou
 * A share image for pages without a featured image, chosen under Appearance > Customize > Site Identity
 * Removes tags most sites do not need from the head: RSD link, feed links, shortlink, the WordPress version and the emoji script
 * Two blocks: a heading block with 27 styles and a small sample block for developers. The heading styles come from the Cielos theme, so other themes show plain headings on the site
+* A page template, "Hero Showcase", that lists every hero of the Cielos theme on one page. It appears in the template list only while the Cielos theme is active
 
 If Yoast SEO, All in One SEO, SEOPress, Rank Math or SEO SIMPLE PACK is active, this plugin does not print any SEO tags.
 
@@ -29,6 +30,7 @@ If Yoast SEO, All in One SEO, SEOPress, Rank Math or SEO SIMPLE PACK is active, 
 * アイキャッチの無いページで使う共有用の画像を、「外観」→「カスタマイズ」→「サイト基本情報」で選べます
 * 多くのサイトで使わないタグ（RSD、フィードへのリンク、短縮 URL、WordPress の版、絵文字のスクリプト）を head から外します
 * ブロックを2つ足します。27種類の装飾から選べる見出しと、開発者向けの小さな見本です。見出しの装飾は Cielos テーマが持っているので、ほかのテーマでは、公開された画面に装飾が付きません
+* 固定ページのテンプレート「ヒーローの見本」を足します。Cielos テーマのヒーローを1ページに並べて見せるもので、Cielos テーマが有効なときだけ一覧に出ます
 
 Yoast SEO、All in One SEO、SEOPress、Rank Math、SEO SIMPLE PACK のどれかが有効なときは、SEO のタグを出しません。
 
@@ -36,7 +38,8 @@ Yoast SEO、All in One SEO、SEOPress、Rank Math、SEO SIMPLE PACK のどれか
 
 1. Upload the plugin and activate it.
 2. If you use Cielos 1.0.49 or older, install version 1.1.0 or later of this plugin first and update the theme afterwards. Tags and blocks are not duplicated while both are in place.
-3. Choose a share image under Appearance > Customize > Site Identity. The theme's built-in image is no longer used.
+3. If you use the "Hero Showcase" page template of Cielos 1.0.55 or older, install version 1.2.0 or later of this plugin before you update the theme. The page keeps working without changing its settings.
+4. Choose a share image under Appearance > Customize > Site Identity. The theme's built-in image is no longer used.
 
 == Frequently Asked Questions ==
 
@@ -57,6 +60,9 @@ WordPress itself still prints a canonical URL on posts and pages. If your site p
 Yes. The only part that needs Cielos is the look of the heading block. With other themes, its headings appear without decoration.
 
 == Changelog ==
+
+= 1.2.0 =
+* Added the "Hero Showcase" page template from Cielos 1.0.55. Pages that use it keep working. While an older Cielos is active, the theme's own template is used.
 
 = 1.1.1 =
 * Security: hardened how the heading block removes its own `span` wrapper. In older browsers, a crafted heading saved by another author could have turned into unsafe HTML when recovered in the editor.

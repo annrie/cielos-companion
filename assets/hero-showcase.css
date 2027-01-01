@@ -1,0 +1,132 @@
+/* ヒーローの見本を並べるページ。色と字の大きさは Cielos テーマの変数（--c-*・--header-*・--text-sm-*）に合わせる */
+
+/* このページでは透明ヘッダーを重ねず、地の色を敷いて上に固定する */
+body.page-template-page-hero-showcase #header.header-transparent {
+  position: sticky !important;
+  top: 0 !important;
+  background: var(--header-bg) !important;
+  background-color: var(--header-bg) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* 上で青地(--header-bg)を敷いているが、このページはヒーロー判定(.site-wrapper 直下の
+   .hero-feature/.section-hero)に当たらないため、テーマの sections.ts の「ヒーローなし」ルールで
+   文字色の変数が --c-fg(濃いグレー)に差し替わり、青地に濃い文字になる。
+   背景を上書きしたここで文字色も青地用の白に戻す。ダークモードは紺地に明るい文字で読めるので触らない */
+html:not(.dark) body.page-template-page-hero-showcase #header.header-transparent:not(.is-scrolled) {
+  --header-fg: #fff;
+  --header-hover-fg: #fff;
+  --header-active-fg: #fff;
+  --header-hover-bg: rgba(255, 255, 255, 0.18);
+  --header-active-bg: rgba(255, 255, 255, 0.28);
+  color: #fff !important;
+}
+
+/* sticky を殺す overflow を、このページだけ外す */
+body.page-template-page-hero-showcase .site-wrapper,
+body.page-template-page-hero-showcase .site-wrapper > * {
+  overflow: visible !important;
+}
+
+/* ナビで飛んだ先が、固定したナビのすぐ下に来るようにする。
+   サイト共通の scroll-padding が加わると、1つ前の見本の端が残る */
+html:has(body.page-template-page-hero-showcase) {
+  scroll-padding-top: 0;
+}
+body.page-template-page-hero-showcase :is(#main, .hero-showcase-anchor) {
+  scroll-margin-top: calc(var(--hero-showcase-nav-top, 64px) + 66px);
+}
+
+/* 見本の説明の帯 */
+.hero-showcase-label {
+  padding: 0.75rem 1.5rem;
+  background: oklch(96.7% 0.003 264.542);
+  text-align: center;
+}
+html.dark .hero-showcase-label {
+  background: oklch(27.8% 0.033 256.848);
+}
+.hero-showcase-label span,
+.hero-showcase-nav-link {
+  color: oklch(44.6% 0.03 256.802);
+  font-size: var(--text-sm-fontSize, 0.875rem);
+  font-weight: 600;
+  line-height: var(--text-sm-lineHeight, 1.55);
+}
+html.dark :is(.hero-showcase-label span, .hero-showcase-nav-link) {
+  color: oklch(70.7% 0.022 261.325);
+}
+
+/* ナビ */
+body.page-template-page-hero-showcase .hero-showcase-nav {
+  position: sticky !important;
+  top: var(--hero-showcase-nav-top, calc(var(--header-h, 64px) + var(--wp-admin-bar-h, 0px)));
+  z-index: 40;
+  width: 100%;
+  border-bottom: 1px solid oklch(92.8% 0.006 264.531);
+  background: color-mix(in srgb, #fefefe 80%, transparent);
+}
+html.dark body.page-template-page-hero-showcase .hero-showcase-nav {
+  border-bottom-color: oklch(27.8% 0.033 256.848);
+  background: color-mix(in srgb, var(--c-bg) 88%, transparent);
+}
+
+/* sticky が効かない環境向け（hero-showcase.js が付ける） */
+body.page-template-page-hero-showcase .hero-showcase-nav.is-fixed {
+  position: fixed !important;
+  right: 0;
+  left: 0;
+  z-index: 45;
+}
+
+/* 1行の横スクロール。続きのある側の端をぼかして、横に動かせることを伝える(幅は hero-showcase.js が入れる) */
+.hero-showcase-nav-inner {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-left, 0px), #000 calc(100% - var(--fade-right, 0px)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-left, 0px), #000 calc(100% - var(--fade-right, 0px)), transparent);
+}
+.hero-showcase-nav-list {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  min-width: max-content;
+}
+.hero-showcase-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  background: oklch(96.7% 0.003 264.542);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color 0.15s, background-color 0.15s;
+}
+html.dark .hero-showcase-nav-link {
+  background: oklch(27.8% 0.033 256.848);
+}
+
+/* いま見ている見本 */
+body.page-template-page-hero-showcase .hero-showcase-nav-link[aria-current] {
+  background: var(--c-fg);
+  color: var(--c-bg);
+}
+
+@media (max-width: 639.98px) {
+  .hero-showcase-nav-inner {
+    padding-block: 0.65rem;
+  }
+  .hero-showcase-nav-link {
+    min-height: 44px;
+    padding: 0.58rem 0.85rem;
+    font-size: 0.9rem;
+  }
+}

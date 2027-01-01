@@ -7,6 +7,8 @@ base="${1%/}"; mode="${2:-companion}"; ng=0
 json() { curl -s --compressed "$base/wp-json/wp/v2/$1"; }
 link() { python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["link"] if d else "")'; }
 post=$(json 'posts?per_page=1&_fields=link' | link)
+# 記事がある年を使う。今年の記事がまだ無いと、今年の一覧は 404 になる
+year=$(json 'posts?per_page=1&_fields=date' | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["date"][:4] if d else "")')
 page=$(json 'pages?per_page=1&orderby=id&order=asc&_fields=link' | link)
 cat=$(json 'categories?per_page=1&orderby=count&order=desc&_fields=link' | link)
 tag=$(json 'tags?per_page=1&orderby=count&order=desc&_fields=link' | link)
@@ -35,6 +37,6 @@ check 固定ページ "$page"
 check カテゴリー "$cat"
 check タグ "$tag"
 check 検索結果 "$base/?s=a"
-check 日付 "$base/$(date +%Y)/"
+check 日付 "$base/$year/"
 check 404 "$base/nai-peji-404/"
 [ "$ng" = 0 ] && echo 合格 || { echo "不合格 $ng 件"; exit 1; }
